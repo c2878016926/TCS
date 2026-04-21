@@ -1,8 +1,11 @@
 package service;
 
 import javax.sound.sampled.*;
-import java.io.File;
+import java.io.InputStream;
 
+/**
+ * 声音管理类 - 播放 WAV 文件（支持 JAR 内资源）
+ */
 public class SoundManager {
 
     private Clip eatClip;
@@ -13,10 +16,11 @@ public class SoundManager {
     private boolean isMuted = false;
     private boolean isBgmPlaying = false;
 
-    private static final String EAT_FILE = "sounds/eat.wav";
-    private static final String SPECIAL_FILE = "sounds/special.wav";
-    private static final String GAMEOVER_FILE = "sounds/gameover.wav";
-    private static final String BGM_FILE = "sounds/bgm.wav";
+    // 资源路径（以 / 开头，表示从 JAR 根目录查找）
+    private static final String EAT_FILE = "/sounds/eat.wav";
+    private static final String SPECIAL_FILE = "/sounds/special.wav";
+    private static final String GAMEOVER_FILE = "/sounds/gameover.wav";
+    private static final String BGM_FILE = "/sounds/bgm.wav";
 
     public SoundManager() {
         loadSounds();
@@ -34,20 +38,19 @@ public class SoundManager {
         if (bgmClip == null) System.out.println("⚠️ 未找到背景音乐，将静音运行");
     }
 
-    private Clip loadClip(String filePath) {
-        try {
-            File soundFile = new File(filePath);
-            if (!soundFile.exists()) {
-                System.out.println("❌ 文件不存在: " + filePath);
+    private Clip loadClip(String resourcePath) {
+        try (InputStream is = getClass().getResourceAsStream(resourcePath)) {
+            if (is == null) {
+                System.err.println("❌ 资源不存在: " + resourcePath);
                 return null;
             }
-            AudioInputStream audioIn = AudioSystem.getAudioInputStream(soundFile);
+            AudioInputStream audioIn = AudioSystem.getAudioInputStream(is);
             Clip clip = AudioSystem.getClip();
             clip.open(audioIn);
-            System.out.println("  ✅ 加载成功: " + soundFile.getName());
+            System.out.println("  ✅ 加载成功: " + resourcePath);
             return clip;
         } catch (Exception e) {
-            System.out.println("❌ 加载失败: " + filePath);
+            System.err.println("❌ 加载失败: " + resourcePath + " - " + e.getMessage());
             return null;
         }
     }
